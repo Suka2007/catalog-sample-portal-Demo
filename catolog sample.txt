@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0E14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Parts Catalog Demo" />
+  <title>MY COMPANY NAME — Industrial Spare Parts Catalog (Sign-Up Demo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Executive Design Tokens: Dark Obsidian (Default) & Crisp Light */
+    :root {
+      --outer-bg: #05070A;
+      --bg: #0B0E14;
+      --surface: #131822;
+      --surface-elevated: #1A2130;
+      --border: #1E2636;
+      --border-strong: #2C374C;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --gold: #D4AF37;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --gold-border: rgba(212, 175, 55, 0.42);
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --svg-bg: #0E131B;
+      --svg-stroke: #D4AF37;
+      --svg-stroke-alt: #64748B;
+      --svg-fill: #1A2332;
+      --glass: rgba(11, 14, 20, 0.90);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-theme="light"] {
+      --outer-bg: #E2E8F0;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-elevated: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --gold: #B48A1E;
+      --gold-soft: rgba(180, 138, 30, 0.10);
+      --gold-border: rgba(180, 138, 30, 0.42);
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --svg-bg: #F1F5F9;
+      --svg-stroke: #9A7414;
+      --svg-stroke-alt: #64748B;
+      --svg-fill: #E2E8F0;
+      --glass: rgba(244, 246, 249, 0.92);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--outer-bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Centered 480px Mobile Web Viewer Shell */
+    .mobile-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 112px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.35);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .glass-bar {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .card:hover {
+      border-color: var(--gold-border);
+    }
+
+    .gold-pill {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .emerald-btn {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .emerald-btn:active {
+      transform: scale(0.97);
+    }
+
+    .field-input {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: var(--gold);
+    }
+    .field-input.has-error {
+      border-color: var(--danger);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Slide-Up Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-shell">
+    <!-- ==================== 1. TOP UTILITY BAR ==================== -->
+    <div class="sticky top-0 z-40 glass-bar border-b px-3 py-2 flex items-center justify-between gap-2" style="border-color: var(--border);">
+      <span id="demoBadge" class="gold-pill text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider uppercase shrink-0">
+        TEMPLATE DEMO
+      </span>
+
+      <!-- Separate Language Selector in Exact Order: English | हिन्दी | தமிழ் -->
+      <div class="inline-flex p-0.5 rounded-xl border" style="background: var(--surface); border-color: var(--border);" role="group" aria-label="Language Selector">
+        <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-bold transition">English</button>
+        <button type="button" data-lang="hi" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-bold transition">हिन्दी</button>
+        <button type="button" data-lang="ta" class="lang-btn px-2 py-1 rounded-lg text-[10px] font-bold transition">தமிழ்</button>
+      </div>
+
+      <!-- Light / Dark Theme Toggle -->
+      <button id="themeToggle" type="button" class="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition" style="background: var(--surface); border-color: var(--border); color: var(--text);" aria-label="Toggle Theme">
+        <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="moonIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ==================== SIGN-UP / REGISTRATION GATE ==================== -->
+    <section id="authGate" class="px-3 pt-4 pb-6 space-y-3.5">
+      <!-- Brand Placeholder Header -->
+      <div class="card rounded-2xl p-3 flex items-center gap-3" style="border-color: var(--border-strong);">
+        <div class="w-[62px] h-[62px] shrink-0 rounded-xl flex flex-col items-center justify-center text-center p-1" style="background: var(--gold-soft); border: 2px dashed var(--gold);">
+          <span class="text-[11px] font-extrabold tracking-widest" style="color: var(--gold);">LOGO</span>
+          <span id="authLogoSub" class="text-[8px] font-medium mt-0.5 leading-tight" style="color: var(--text-muted);">Your Logo</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <span id="authGateTag" class="gold-pill text-[9px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider inline-block">
+            Customer Portal Demo
+          </span>
+          <h1 id="authCompanyName" class="text-[15px] font-extrabold tracking-tight leading-snug truncate mt-1" style="color: var(--text);">
+            MY COMPANY NAME
+          </h1>
+          <p id="authTagline" class="text-[11px] leading-snug truncate" style="color: var(--text-muted);">
+            Industrial Spare Parts &amp; Solutions
+          </p>
+        </div>
+      </div>
+
+      <!-- Registration Form Card -->
+      <div class="card rounded-2xl p-4 space-y-3.5" style="border-color: var(--border-strong);">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: var(--emerald-soft); color: var(--emerald);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <h2 id="authTitle" class="text-base font-extrabold leading-tight" style="color: var(--text);">
+              Sign Up to View Catalog
+            </h2>
+          </div>
+          <p id="authSubtitle" class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
+            Enter your details once to unlock product catalog &amp; pricing.
+          </p>
+        </div>
+
+        <!-- Demo Privacy Notice -->
+        <div class="rounded-xl px-3 py-2 border text-[10px] leading-relaxed flex items-start gap-2" style="background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold);">
+          <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="authDemoNotice">
+            DEMO ONLY: Entries stay strictly in this browser (local preview). No real data is sent to any server.
+          </span>
+        </div>
+
+        <form id="authForm" class="space-y-3" novalidate>
+          <!-- Full Name -->
+          <div class="space-y-1">
+            <label id="authNameLabel" for="authNameInput" class="text-[11px] font-bold block" style="color: var(--text);">
+              Full Name <span style="color: var(--danger);">*</span>
+            </label>
+            <input id="authNameInput" type="text" autocomplete="name" class="field-input w-full px-3 py-2.5 rounded-xl text-xs outline-none" placeholder="e.g., Arjun Kumar" />
+            <p id="authNameErr" class="hidden text-[10px] font-semibold" style="color: var(--danger);"></p>
+          </div>
+
+          <!-- Email ID -->
+          <div class="space-y-1">
+            <label id="authEmailLabel" for="authEmailInput" class="text-[11px] font-bold block" style="color: var(--text);">
+              Email ID <span style="color: var(--danger);">*</span>
+            </label>
+            <input id="authEmailInput" type="email" autocomplete="email" class="field-input w-full px-3 py-2.5 rounded-xl text-xs outline-none" placeholder="e.g., name@company.com" />
+            <p id="authEmailErr" class="hidden text-[10px] font-semibold" style="color: var(--danger);"></p>
+          </div>
+
+          <!-- Contact Number -->
+          <div class="space-y-1">
+            <label id="authPhoneLabel" for="authPhoneInput" class="text-[11px] font-bold block" style="color: var(--text);">
+              Contact Number <span style="color: var(--danger);">*</span>
+            </label>
+            <input id="authPhoneInput" type="tel" autocomplete="tel" class="field-input w-full px-3 py-2.5 rounded-xl text-xs outline-none" placeholder="e.g., +91 98765 43210" />
+            <p id="authPhoneErr" class="hidden text-[10px] font-semibold" style="color: var(--danger);"></p>
+          </div>
+
+          <!-- Optional Company Name -->
+          <div class="space-y-1">
+            <label id="authCompanyLabel" for="authCompanyInput" class="text-[11px] font-bold block" style="color: var(--text);">
+              Company / Shop Name (Optional)
+            </label>
+            <input id="authCompanyInput" type="text" autocomplete="organization" class="field-input w-full px-3 py-2.5 rounded-xl text-xs outline-none" placeholder="e.g., Sri Lakshmi Garments" />
+          </div>
+
+          <!-- Voluntary Consent Checkbox -->
+          <div class="space-y-1 pt-0.5">
+            <label class="flex items-start gap-2 cursor-pointer select-none">
+              <input id="authConsentInput" type="checkbox" class="mt-0.5 w-4 h-4 rounded shrink-0 accent-emerald-500" />
+              <span id="authConsentText" class="text-[10.5px] leading-relaxed" style="color: var(--text-muted);">
+                I voluntarily agree to share my details to access this catalog and receive enquiry follow-ups (demo consent preview).
+              </span>
+            </label>
+            <p id="authConsentErr" class="hidden text-[10px] font-semibold" style="color: var(--danger);"></p>
+          </div>
+
+          <button id="authSubmitBtn" type="submit" class="w-full emerald-btn rounded-xl py-3 text-xs font-extrabold flex items-center justify-center gap-2">
+            <span>Register &amp; Open Catalog</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Direct Owner Lead View Preview Button -->
+      <button id="authOpenLeadsBtn" type="button" class="w-full card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left" style="border-color: var(--gold-border);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--gold-soft); color: var(--gold);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div id="authLeadsTitle" class="text-xs font-extrabold truncate" style="color: var(--text);">Owner Lead View (Demo)</div>
+            <div id="authLeadsSub" class="text-[10px] truncate" style="color: var(--text-muted);">Preview how captured customer leads appear</div>
+          </div>
+        </div>
+        <span id="authLeadsCountBadge" class="gold-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">0</span>
+      </button>
+
+      <p id="authFooterNote" class="text-center text-[10px] leading-relaxed px-2" style="color: var(--text-muted);">
+        Sample flow ready for Android, iPhone &amp; Desktop • Live builds connect leads to your Admin Panel / Cloud Database
+      </p>
+    </section>
+
+    <!-- ==================== MAIN CATALOG (UNLOCKED AFTER SIGN-UP) ==================== -->
+    <main id="catalogMain" class="hidden px-3 pt-3 space-y-3">
+      <!-- Compact Signed-In User & Owner Lead Bar -->
+      <div class="rounded-2xl px-3 py-2 border flex items-center justify-between gap-2" style="background: var(--surface); border-color: var(--border-strong);">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--emerald);"></span>
+            <span id="accountWelcome" class="text-[11px] font-bold truncate" style="color: var(--text);">Welcome</span>
+          </div>
+          <div id="accountEmailPreview" class="text-[9.5px] truncate pl-3.5" style="color: var(--text-muted);"></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openLeadsBtn" type="button" class="gold-pill px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold inline-flex items-center gap-1.5 transition">
+            <span id="leadsBtnLabel">Leads</span>
+            <span id="leadsCountBadge" class="px-1.5 py-0.2 rounded-full text-[9px]" style="background: var(--gold); color: #0B0E14;">0</span>
+          </button>
+          <button id="signOutBtn" type="button" class="px-2 py-1.5 rounded-xl border text-[10px] font-bold transition" style="background: var(--surface-elevated); border-color: var(--border-strong); color: var(--text-muted);">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 2. BRAND IDENTITY HEADER ==================== -->
+      <header class="card rounded-2xl p-3 space-y-2.5" style="border-color: var(--border-strong);">
+        <!-- Top Row: LOGO box + MY COMPANY NAME box -->
+        <div class="flex items-stretch gap-2.5">
+          <!-- Left Dashed Gold Logo Placeholder Box (72x72) -->
+          <div class="w-[72px] h-[72px] shrink-0 rounded-xl flex flex-col items-center justify-center text-center p-1" style="background: var(--gold-soft); border: 2px dashed var(--gold);">
+            <span class="text-xs font-extrabold tracking-widest" style="color: var(--gold);">LOGO</span>
+            <span id="logoSubtext" class="text-[9px] font-medium mt-0.5 leading-tight" style="color: var(--text-muted);">Your Logo</span>
+          </div>
+
+          <!-- Right Company Name Placeholder Box -->
+          <div class="flex-1 min-w-0 rounded-xl px-3 py-2 flex flex-col justify-center" style="background: var(--surface-elevated); border: 1px solid var(--border-strong);">
+            <h1 id="companyNameText" class="text-[15px] font-extrabold tracking-tight leading-snug truncate" style="color: var(--text);">
+              MY COMPANY NAME
+            </h1>
+            <p id="companyTaglineText" class="text-[11px] mt-0.5 leading-snug" style="color: var(--text-muted);">
+              Industrial Spare Parts &amp; Solutions (Sample Tagline)
+            </p>
+          </div>
+        </div>
+
+        <!-- Second Row: Contact & Company Address Box -->
+        <div class="relative rounded-xl px-3 pt-3.5 pb-2.5 space-y-1.5" style="background: var(--surface-elevated); border: 1px solid var(--border-strong);">
+          <span id="addressTag" class="absolute -top-2 right-2.5 px-1.5 py-0.5 rounded text-[8px] font-extrabold tracking-widest uppercase" style="background: var(--surface); color: var(--gold); border: 1px solid var(--gold-border);">
+            ADDRESS &amp; CONTACT
+          </span>
+          <div class="flex items-start gap-2 text-[11px]" style="color: var(--text);">
+            <svg class="shrink-0 mt-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span id="companyAddressText">Street Address, Industrial Estate, City - 000000</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style="color: var(--text-muted);">
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <span>+91 XXXXX XXXXX</span>
+            </span>
+            <span style="opacity: 0.4;">|</span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span>sales@yourcompany.com</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== 3. CLEAN TEXT-ONLY PRODUCT SEARCH BOX ==================== -->
+      <div class="relative flex items-center">
+        <svg class="absolute left-3.5 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="searchInput" type="search" autocomplete="off" class="w-full pl-10 pr-10 py-3 rounded-2xl text-xs sm:text-sm border outline-none transition" style="background: var(--surface); border-color: var(--border-strong); color: var(--text);" placeholder="Search product name, part code, or machine..." />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 w-6 h-6 rounded-full items-center justify-center text-xs font-bold" style="background: var(--surface-elevated); color: var(--text-muted);" aria-label="Clear search">✕</button>
+      </div>
+
+      <!-- ==================== 4. PRICING TOGGLE & MACHINE CHIPS ==================== -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl border" style="background: var(--surface); border-color: var(--border);" role="tablist" aria-label="Pricing Mode">
+            <button id="modeRetail" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition">Retail</button>
+            <button id="modeWholesale" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition">Wholesale</button>
+          </div>
+          <span id="demoPricesTag" class="gold-pill text-[10px] font-bold px-2.5 py-1 rounded-full">
+            Demo Prices
+          </span>
+        </div>
+
+        <!-- Horizontal Machine Type Filter Chips -->
+        <div id="categoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Machine Types"></div>
+
+        <!-- Live Item Count -->
+        <div class="flex items-center justify-between px-0.5">
+          <span id="countReadout" class="text-[11px] font-semibold" style="color: var(--text-muted);">12 Products Found</span>
+          <span id="modeHint" class="text-[10px]" style="color: var(--text-muted);">Indicative Retail Rates</span>
+        </div>
+      </section>
+
+      <!-- ==================== 5. PRODUCT CATALOG GRID (2-COLUMN) ==================== -->
+      <section id="catalogGrid" class="grid grid-cols-2 gap-2.5"></section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden card rounded-2xl p-8 text-center space-y-2">
+        <p id="emptyText" class="text-xs font-semibold" style="color: var(--text-muted);">No matching spare parts found.</p>
+        <button id="resetFiltersBtn" type="button" class="gold-pill px-4 py-1.5 rounded-xl text-xs font-bold">Show All Products</button>
+      </div>
+
+      <!-- ==================== 6. SUBTLE PWA FOOTER ==================== -->
+      <footer class="pt-4 pb-2 text-center space-y-1.5">
+        <p id="footerNote" class="text-[10px] leading-relaxed" style="color: var(--text-muted);">
+          Sample Template Preview • Add-to-Home-Screen (PWA) Ready — Zero App Download Required
+        </p>
+        <button id="openInstallBtn" type="button" class="text-[11px] font-bold underline underline-offset-2" style="color: var(--gold);">
+          How to Install
+        </button>
+      </footer>
+    </main>
+
+    <!-- ==================== 7. STICKY BOTTOM ENQUIRY BAR ==================== -->
+    <div id="stickyEnquiryBar" class="hidden fixed bottom-0 left-0 right-0 z-40">
+      <div class="max-w-[480px] mx-auto px-3 pb-3 pt-2 glass-bar border-t" style="border-color: var(--border);">
+        <button id="openEnquiryBtn" type="button" class="w-full emerald-btn rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="barItemCount" class="min-w-[26px] h-[26px] px-1.5 rounded-lg flex items-center justify-center text-xs font-extrabold" style="background: rgba(255,255,255,0.22);">0</span>
+            <div class="text-left">
+              <div id="barTitle" class="text-xs font-extrabold">View Enquiry</div>
+              <div id="barTotal" class="text-[11px] font-semibold opacity-95">₹0</div>
+            </div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER LEAD VIEW MODAL (DEMO) ==================== -->
+  <div id="leadsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet p-4 space-y-3.5">
+      <div class="w-10 h-1 rounded-full mx-auto mb-1" style="background: var(--border-strong);"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="gold-pill text-[9px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">Owner Dashboard Demo</span>
+          <h2 id="leadsTitle" class="text-base font-extrabold mt-1" style="color: var(--text);">Captured Customer Leads</h2>
+          <p id="leadsSub" class="text-[10.5px] mt-0.5" style="color: var(--text-muted);">Saved locally in this browser for demo preview only.</p>
+        </div>
+        <button id="closeLeadsModal" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs shrink-0" style="border-color: var(--border-strong); color: var(--text-muted);" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Summary Stat Row -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-xl p-2.5 border" style="background: var(--surface-elevated); border-color: var(--border);">
+          <div id="leadsStatTotal" class="text-lg font-extrabold" style="color: var(--gold);">0</div>
+          <div id="leadsStatTotalLabel" class="text-[10px]" style="color: var(--text-muted);">Total Demo Leads</div>
+        </div>
+        <div class="rounded-xl p-2.5 border" style="background: var(--surface-elevated); border-color: var(--border);">
+          <div id="leadsStatMode" class="text-xs font-extrabold pt-1" style="color: var(--emerald);">Local Preview</div>
+          <div id="leadsStatModeLabel" class="text-[10px] mt-0.5" style="color: var(--text-muted);">Live: Cloud DB / Sheet</div>
+        </div>
+      </div>
+
+      <!-- Active Account & Compliance Deletion Preview -->
+      <div id="currentUserCard" class="hidden rounded-xl p-2.5 border space-y-2" style="background: var(--emerald-soft); border-color: var(--emerald);">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="cuLabel" class="text-[9px] font-extrabold uppercase tracking-wider" style="color: var(--emerald);">Current Signed-In User</div>
+            <div id="cuName" class="text-xs font-bold truncate" style="color: var(--text);"></div>
+            <div id="cuDetails" class="text-[10px] truncate" style="color: var(--text-muted);"></div>
+          </div>
+          <button id="cuDeleteBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-bold border transition" style="background: var(--danger-soft); color: var(--danger); border-color: var(--danger);">
+            Delete Account
+          </button>
+        </div>
+      </div>
+
+      <!-- Leads List -->
+      <div id="leadsListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+
+      <div id="leadsEmptyState" class="hidden rounded-2xl p-6 text-center border" style="background: var(--surface-elevated); border-color: var(--border);">
+        <p id="leadsEmptyText" class="text-xs font-semibold" style="color: var(--text-muted);">No demo leads yet. Register to test!</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="leadsActionRow" class="flex items-center gap-2 pt-1 border-t" style="border-color: var(--border);">
+        <button id="exportLeadsBtn" type="button" class="flex-1 emerald-btn rounded-xl py-2.5 text-xs font-extrabold">
+          Export Leads (CSV)
+        </button>
+        <button id="clearLeadsBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border transition" style="background: var(--danger-soft); color: var(--danger); border-color: var(--danger);">
+          Clear All
+        </button>
+      </div>
+
+      <p id="leadsComplianceNote" class="text-[9.5px] leading-relaxed text-center" style="color: var(--text-muted);">
+        Note: In production apps (Play Store / App Store), user sign-up requires a Privacy Policy, voluntary consent, and an Account &amp; Data Deletion option.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== PRODUCT DETAIL SLIDE-UP MODAL ==================== -->
+  <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet p-4 space-y-3.5">
+      <div class="w-10 h-1 rounded-full mx-auto mb-1" style="background: var(--border-strong);"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="pmCode" class="gold-pill text-[10px] font-extrabold px-2 py-0.5 rounded-md"></span>
+          <h2 id="pmName" class="text-base font-extrabold mt-1.5 leading-snug" style="color: var(--text);"></h2>
+          <p id="pmMachines" class="text-[11px] mt-0.5" style="color: var(--text-muted);"></p>
+        </div>
+        <button id="closeProductModal" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs shrink-0" style="border-color: var(--border-strong); color: var(--text-muted);" aria-label="Close">✕</button>
+      </div>
+
+      <div id="pmSvgBox" class="rounded-2xl border py-4 flex items-center justify-center" style="background: var(--svg-bg); border-color: var(--border);"></div>
+
+      <p id="pmDesc" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
+
+      <!-- Optional Variant Selector -->
+      <div id="pmVariantSection" class="hidden space-y-1.5">
+        <label id="pmVariantLabel" class="text-[11px] font-bold block" style="color: var(--text);">Select Size / Variant:</label>
+        <div id="pmVariantList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Price & Sample Stock Row -->
+      <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background: var(--surface-elevated); border-color: var(--border);">
+        <div>
+          <span id="pmRateLabel" class="text-[10px] block" style="color: var(--text-muted);">Indicative Retail Rate (Demo)</span>
+          <span id="pmPrice" class="text-xl font-extrabold" style="color: var(--gold);"></span>
+        </div>
+        <span id="pmStockBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full" style="background: var(--emerald-soft); color: var(--emerald);">
+          Sample: In Stock
+        </span>
+      </div>
+
+      <!-- Stepper + Add to Enquiry List -->
+      <div class="flex items-center gap-2.5 pt-1">
+        <div class="inline-flex items-center rounded-xl border overflow-hidden" style="background: var(--surface-elevated); border-color: var(--border-strong);">
+          <button id="pmQtyMinus" type="button" class="px-3.5 py-2.5 text-base font-bold" style="color: var(--text);">−</button>
+          <span id="pmQtyVal" class="px-3 text-sm font-extrabold" style="color: var(--text);">1</span>
+          <button id="pmQtyPlus" type="button" class="px-3.5 py-2.5 text-base font-bold" style="color: var(--text);">+</button>
+        </div>
+        <button id="pmAddBtn" type="button" class="flex-1 emerald-btn rounded-xl py-3 text-xs font-extrabold">
+          Add to Enquiry List
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENQUIRY / ORDER LIST SLIDE-UP SHEET ==================== -->
+  <div id="enquiryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet p-4 space-y-3.5">
+      <div class="w-10 h-1 rounded-full mx-auto mb-1" style="background: var(--border-strong);"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 id="enqTitle" class="text-base font-extrabold" style="color: var(--text);">Enquiry / Order List</h2>
+          <p id="enqSub" class="text-[11px] font-semibold mt-0.5" style="color: var(--gold);"></p>
+        </div>
+        <button id="closeEnquiryModal" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs shrink-0" style="border-color: var(--border-strong); color: var(--text-muted);" aria-label="Close">✕</button>
+      </div>
+
+      <div id="enqItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+
+      <div id="enqEmptyState" class="hidden rounded-2xl p-6 text-center border" style="background: var(--surface-elevated); border-color: var(--border);">
+        <p id="enqEmptyText" class="text-xs font-semibold" style="color: var(--text-muted);">Your enquiry list is empty.</p>
+      </div>
+
+      <div id="enqFormArea" class="space-y-2.5 pt-2 border-t" style="border-color: var(--border);">
+        <div class="flex items-center justify-between px-1">
+          <span id="enqTotalLabel" class="text-xs font-semibold" style="color: var(--text-muted);">Indicative Total (Demo)</span>
+          <span id="enqTotalVal" class="text-base font-extrabold" style="color: var(--gold);">₹0</span>
+        </div>
+
+        <input id="buyerNameInput" type="text" class="w-full px-3 py-2.5 rounded-xl text-xs border outline-none" style="background: var(--surface-elevated); border-color: var(--border-strong); color: var(--text);" placeholder="Buyer / Company Name (Optional)" />
+
+        <button id="generateMsgBtn" type="button" class="w-full emerald-btn rounded-xl py-2.5 text-xs font-extrabold">
+          Generate Enquiry Message
+        </button>
+
+        <div id="msgPreviewWrap" class="hidden space-y-2">
+          <pre id="msgPreviewBox" class="rounded-2xl p-3 text-[11px] leading-relaxed whitespace-pre-wrap border" style="background: var(--svg-bg); border-color: var(--emerald); color: var(--text); font-family: inherit;"></pre>
+          <button id="copyMsgBtn" type="button" class="w-full gold-pill rounded-xl py-2.5 text-xs font-extrabold transition">
+            Copy Message
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO INSTALL (PWA 3-STEP MODAL) ==================== -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet p-4 space-y-3">
+      <div class="w-10 h-1 rounded-full mx-auto mb-1" style="background: var(--border-strong);"></div>
+      <div class="flex items-start justify-between gap-2">
+        <h2 id="instTitle" class="text-base font-extrabold" style="color: var(--text);">How to Install (PWA)</h2>
+        <button id="closeInstallModal" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs" style="border-color: var(--border-strong); color: var(--text-muted);" aria-label="Close">✕</button>
+      </div>
+      <div id="instSteps" class="space-y-2 text-xs leading-relaxed" style="color: var(--text-muted);"></div>
+      <button id="instDoneBtn" type="button" class="w-full gold-pill rounded-xl py-2.5 text-xs font-extrabold">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------
+         SAFE LOCAL STORAGE HELPERS
+      ------------------------------ */
+      const STORAGE_LEADS_KEY = "parts_demo_leads_v1";
+      const STORAGE_USER_KEY = "parts_demo_active_user_v1";
+
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeStorage(key, val) {
+        try {
+          if (val === null) window.localStorage.removeItem(key);
+          else window.localStorage.setItem(key, val);
+        } catch (e) {
+          // Graceful fallback if storage is blocked
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[ch]);
+      }
+
+      function csvCell(val) {
+        let s = String(val || "").replace(/\r?\n/g, " ").trim();
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      /* -----------------------------
+         INLINE WEB APP MANIFEST (BLOB)
+      ------------------------------ */
+      try {
+        const manifest = {
+          name: "MY COMPANY NAME — Spare Parts Catalog Demo",
+          short_name: "Parts Demo",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0B0E14",
+          theme_color: "#0B0E14",
+          icons: []
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        // Non-blocking fallback
+      }
+
+      /* -----------------------------
+         UI TRANSLATIONS (EN / HI / TA)
+         Default is 100% English
+      ------------------------------ */
+      const UI = {
+        en: {
+          demoBadge: "TEMPLATE DEMO",
+          logoSub: "Your Logo",
+          companyName: "MY COMPANY NAME",
+          companyTagline: "Industrial Spare Parts & Solutions (Sample Tagline)",
+          addressTag: "ADDRESS & CONTACT",
+          addressText: "Street Address, Industrial Estate, City - 000000",
+          // Auth Gate
+          authGateTag: "Customer Portal Demo",
+          authTagline: "Industrial Spare Parts & Solutions",
+          authTitle: "Sign Up to View Catalog",
+          authSubtitle: "Enter your details once to unlock the product catalog & pricing.",
+          authDemoNotice: "DEMO ONLY: Entries stay strictly in this browser (local preview). No real data is sent to any server.",
+          authNameLabel: "Full Name",
+          authNamePh: "e.g., Arjun Kumar",
+          authEmailLabel: "Email ID",
+          authEmailPh: "e.g., name@company.com",
+          authPhoneLabel: "Contact Number",
+          authPhonePh: "e.g., +91 98765 43210",
+          authCompanyLabel: "Company / Shop Name (Optional)",
+          authCompanyPh: "e.g., Sri Lakshmi Garments",
+          authConsentText: "I voluntarily agree to share my details to access this catalog and receive enquiry follow-ups (demo consent preview).",
+          authSubmit: "Register & Open Catalog",
+          authLeadsTitle: "Owner Lead View (Demo)",
+          authLeadsSub: "Preview how captured customer leads appear",
+          authFooterNote: "Sample flow ready for Android, iPhone & Desktop • Live builds connect leads to your Admin Panel / Cloud Database",
+          errName: "Please enter your full name (at least 2 characters).",
+          errEmail: "Please enter a valid email address.",
+          errPhone: "Please enter a valid contact number (10+ digits).",
+          errConsent: "Please tick the consent box to continue.",
+          welcomeToast: "Demo access unlocked!",
+          signedOutToast: "Signed out cleanly.",
+          accountDeletedToast: "Demo account & data deleted.",
+          welcomePrefix: "Welcome,",
+          leadsBtn: "Leads",
+          signOut: "Sign Out",
+          // Leads Modal
+          leadsTitle: "Captured Customer Leads",
+          leadsSub: "Saved locally in this browser for demo preview only.",
+          leadsStatTotalLabel: "Total Demo Leads",
+          leadsStatMode: "Local Preview",
+          leadsStatModeLabel: "Live: Cloud DB / Sheet",
+          cuLabel: "Current Signed-In User",
+          deleteAccount: "Delete Account",
+          confirmTap: "Tap Again?",
+          sampleEntryBadge: "Sample Entry",
+          youBadge: "YOU",
+          consentBadge: "Consent ✓",
+          leadsEmpty: "No demo leads yet. Register to test!",
+          exportCsv: "Export Leads (CSV)",
+          clearAll: "Clear All",
+          clearedToast: "All demo leads cleared.",
+          csvExportedToast: "Leads CSV downloaded!",
+          leadsComplianceNote: "Note: In production apps (Play Store / App Store), user sign-up requires a Privacy Policy, voluntary consent, and an Account & Data Deletion option.",
+          // Catalog
+          searchPlaceholder: "Search product name, part code, or machine...",
+          retail: "Retail",
+          wholesale: "Wholesale",
+          demoPrices: "Demo Prices",
+          modeHintRetail: "Indicative Retail Rates",
+          modeHintWholesale: "Sample Bulk Rates (~15% lower)",
+          productsFound: (n) => `${n} Product${n === 1 ? "" : "s"} Found`,
+          add: "+ Add",
+          emptyText: "No matching spare parts found.",
+          showAll: "Show All Products",
+          footerNote: "Sample Template Preview • Add-to-Home-Screen (PWA) Ready — Zero App Download Required",
+          howToInstall: "How to Install",
+          viewEnquiry: "View Enquiry",
+          selectVariant: "Select Size / Variant:",
+          rateRetail: "Indicative Retail Rate (Demo)",
+          rateWholesale: "Indicative Wholesale Rate (~15% lower, Demo)",
+          inStock: "Sample: In Stock",
+          addToEnquiry: "Add to Enquiry List",
+          enqTitle: "Enquiry / Order List",
+          enqEmpty: "Your enquiry list is empty.",
+          enqTotal: "Indicative Total (Demo)",
+          buyerPlaceholder: "Buyer / Company Name (Optional)",
+          genMsg: "Generate Enquiry Message",
+          copyMsg: "Copy Message",
+          copied: "Copied!",
+          addedToast: "Added to Enquiry List",
+          instTitle: "How to Install (3 Simple Steps)",
+          instSteps: [
+            "1. Open this catalog link in Google Chrome (Android) or Safari (iPhone).",
+            "2. Tap the menu (⋮ on Chrome) or Share button (on Safari).",
+            "3. Tap \"Add to Home Screen\" — the catalog icon will appear like an app with zero store download."
+          ],
+          close: "Close",
+          msgHeader: "Hello! Industrial Sewing Spare Parts Enquiry (TEMPLATE DEMO)",
+          msgMode: "Pricing Mode",
+          msgBuyer: "Buyer / Company",
+          msgItems: "Selected Parts",
+          msgTotal: "Indicative Total",
+          msgFooter: "Note: Sample template preview. Final pricing & availability will be confirmed directly.",
+          cats: {
+            all: "All",
+            power: "Power Machine",
+            normal: "Normal / Singer",
+            overlock: "Overlock",
+            buttonhole: "Buttonhole",
+            button: "Button Attach"
+          }
+        },
+        hi: {
+          demoBadge: "टेम्पलेट डेमो",
+          logoSub: "आपका लोगो",
+          companyName: "मेरी कंपनी का नाम",
+          companyTagline: "इंडस्ट्रियल स्पेयर पार्ट्स और सॉल्यूशंस (सैंपल टैगलाइन)",
+          addressTag: "पता और संपर्क",
+          addressText: "सड़क का पता, इंडस्ट्रियल एस्टेट, शहर - 000000",
+          // Auth Gate
+          authGateTag: "कस्टमर पोर्टल डेमो",
+          authTagline: "इंडस्ट्रियल स्पेयर पार्ट्स और सॉल्यूशंस",
+          authTitle: "कैटलॉग देखने के लिए साइन अप करें",
+          authSubtitle: "प्रोडक्ट कैटलॉग और कीमतें देखने के लिए अपना विवरण भरें।",
+          authDemoNotice: "केवल डेमो: यह जानकारी केवल आपके ब्राउज़र में रहती है। कोई भी डेटा किसी सर्वर पर नहीं भेजा जाता।",
+          authNameLabel: "पूरा नाम",
+          authNamePh: "जैसे, अर्जुन कुमार",
+          authEmailLabel: "ईमेल आईडी",
+          authEmailPh: "जैसे, name@company.com",
+          authPhoneLabel: "संपर्क नंबर",
+          authPhonePh: "जैसे, +91 98765 43210",
+          authCompanyLabel: "कंपनी / दुकान का नाम (वैकल्पिक)",
+          authCompanyPh: "जैसे, श्री लक्ष्मी गारमेंट्स",
+          authConsentText: "मैं कैटलॉग एक्सेस और पूछताछ फॉलो-अप के लिए अपनी जानकारी साझा करने की सहमति देता/देती हूँ (डेमो सहमति)।",
+          authSubmit: "रजिस्टर करें और कैटलॉग खोलें",
+          authLeadsTitle: "ओनर लीड व्यू (डेमो)",
+          authLeadsSub: "ग्राहक लीड्स कैसे दिखेंगी, इसका प्रीव्यू देखें",
+          authFooterNote: "Android, iPhone और Desktop के लिए तैयार सैंपल • लाइव वर्जन में लीड्स सीधे आपके Admin Panel से जुड़ती हैं",
+          errName: "कृपया अपना पूरा नाम लिखें (कम से कम 2 अक्षर)।",
+          errEmail: "कृपया सही ईमेल पता दर्ज करें।",
+          errPhone: "कृपया सही संपर्क नंबर दर्ज करें (10+ अंक)।",
+          errConsent: "आगे बढ़ने के लिए सहमति बॉक्स पर टिक करें।",
+          welcomeToast: "डेमो कैटलॉग खुल गया!",
+          signedOutToast: "सफलतापूर्वक साइन आउट हुआ।",
+          accountDeletedToast: "डेमो अकाउंट और डेटा हटाया गया।",
+          welcomePrefix: "स्वागत है,",
+          leadsBtn: "लीड्स",
+          signOut: "साइन आउट",
+          // Leads Modal
+          leadsTitle: "ग्राहक लीड्स सूची",
+          leadsSub: "केवल डेमो प्रीव्यू के लिए इस ब्राउज़र में सेव।",
+          leadsStatTotalLabel: "कुल डेमो लीड्स",
+          leadsStatMode: "लोकल प्रीव्यू",
+          leadsStatModeLabel: "लाइव: Cloud DB / Sheet",
+          cuLabel: "वर्तमान लॉग-इन उपयोगकर्ता",
+          deleteAccount: "अकाउंट हटाएँ",
+          confirmTap: "फिर दबाएँ?",
+          sampleEntryBadge: "सैंपल एंट्री",
+          youBadge: "आप",
+          consentBadge: "सहमति ✓",
+          leadsEmpty: "अभी कोई डेमो लीड नहीं है। टेस्ट करने के लिए रजिस्टर करें!",
+          exportCsv: "CSV डाउनलोड करें",
+          clearAll: "सब हटाएँ",
+          clearedToast: "सभी डेमो लीड्स हटाई गईं।",
+          csvExportedToast: "लीड्स CSV डाउनलोड हो गई!",
+          leadsComplianceNote: "नोट: असली Play Store / App Store ऐप में साइन-अप के लिए प्राइवेसी पॉलिसी, सहमति और अकाउंट डिलीशन विकल्प अनिवार्य होता है।",
+          // Catalog
+          searchPlaceholder: "प्रोडक्ट नाम, पार्ट कोड या मशीन खोजें...",
+          retail: "रिटेल",
+          wholesale: "होलसेल",
+          demoPrices: "डेमो कीमतें",
+          modeHintRetail: "अनुमानित रिटेल दरें",
+          modeHintWholesale: "सैंपल थोक दरें (~15% कम)",
+          productsFound: (n) => `${n} उत्पाद मिले`,
+          add: "+ जोड़ें",
+          emptyText: "कोई मिलता-जुलता स्पेयर पार्ट नहीं मिला।",
+          showAll: "सभी उत्पाद दिखाएँ",
+          footerNote: "सैंपल टेम्पलेट प्रीव्यू • ऐड-टू-होम-स्क्रीन (PWA) तैयार — ऐप डाउनलोड की जरूरत नहीं",
+          howToInstall: "इंस्टॉल कैसे करें",
+          viewEnquiry: "पूछताछ सूची देखें",
+          selectVariant: "साइज़ / प्रकार चुनें:",
+          rateRetail: "अनुमानित रिटेल दर (डेमो)",
+          rateWholesale: "अनुमानित होलसेल दर (~15% कम, डेमो)",
+          inStock: "सैंपल: स्टॉक में उपलब्ध",
+          addToEnquiry: "पूछताछ सूची में जोड़ें",
+          enqTitle: "पूछताछ / ऑर्डर सूची",
+          enqEmpty: "आपकी पूछताछ सूची खाली है।",
+          enqTotal: "अनुमानित कुल राशि (डेमो)",
+          buyerPlaceholder: "खरीदार / कंपनी का नाम (वैकल्पिक)",
+          genMsg: "पूछताछ संदेश बनाएं",
+          copyMsg: "संदेश कॉपी करें",
+          copied: "कॉपी हो गया!",
+          addedToast: "सूची में जोड़ा गया",
+          instTitle: "इंस्टॉल कैसे करें (3 आसान चरण)",
+          instSteps: [
+            "1. इस कैटलॉग लिंक को Google Chrome (Android) या Safari (iPhone) में खोलें।",
+            "2. Chrome में तीन डॉट (⋮) या Safari में Share बटन टैप करें।",
+            "3. \"Add to Home Screen\" चुनें — बिना स्टोर डाउनलोड के ऐप जैसा आइकन जुड़ जाएगा।"
+          ],
+          close: "बंद करें",
+          msgHeader: "नमस्ते! इंडस्ट्रियल सिलाई मशीन स्पेयर पार्ट्स पूछताछ (डेमो)",
+          msgMode: "मूल्य मोड",
+          msgBuyer: "खरीदार / कंपनी",
+          msgItems: "चयनित पार्ट्स",
+          msgTotal: "अनुमानित कुल राशि",
+          msgFooter: "नोट: यह सैंपल टेम्पलेट प्रीव्यू है। अंतिम मूल्य और उपलब्धता की पुष्टि सीधे की जाएगी।",
+          cats: {
+            all: "सभी",
+            power: "पावर मशीन",
+            normal: "नॉर्मल / सिंगर",
+            overlock: "ओवरलॉक",
+            buttonhole: "काज / बटनहोल",
+            button: "बटन अटैच"
+          }
+        },
+        ta: {
+          demoBadge: "மாதிரி டெமோ",
+          logoSub: "உங்கள் லோகோ",
+          companyName: "என் கம்பெனி பெயர்",
+          companyTagline: "தொழில்துறை ஸ்பேர் பார்ட்ஸ் & தீர்வுகள் (மாதிரி)",
+          addressTag: "முகவரி & தொடர்பு",
+          addressText: "தெரு முகவரி, இண்டஸ்ட்ரியல் எஸ்டேட், நகரம் - 000000",
+          // Auth Gate
+          authGateTag: "வாடிக்கையாளர் போர்ட்டல் டெமோ",
+          authTagline: "தொழில்துறை ஸ்பேர் பார்ட்ஸ் & தீர்வுகள்",
+          authTitle: "கேட்டலாக் பார்க்க Sign Up செய்க",
+          authSubtitle: "பொருட்கள் மற்றும் விலைப்பட்டியலைத் திறக்க உங்கள் விவரங்களை உள்ளிடவும்.",
+          authDemoNotice: "டெமோ மட்டுமே: இந்தத் தகவல்கள் உங்கள் போன்/browser-ல் மட்டுமே இருக்கும்; எந்த server-க்கும் அனுப்பப்படாது.",
+          authNameLabel: "முழுப் பெயர்",
+          authNamePh: "எ.கா., அர்ஜுன் குமார்",
+          authEmailLabel: "மின்னஞ்சல் (Email ID)",
+          authEmailPh: "எ.கா., name@company.com",
+          authPhoneLabel: "தொடர்பு எண்",
+          authPhonePh: "எ.கா., +91 98765 43210",
+          authCompanyLabel: "கம்பெனி / கடை பெயர் (விருப்பினால்)",
+          authCompanyPh: "எ.கா., ஸ்ரீ லட்சுமி கார்மென்ட்ஸ்",
+          authConsentText: "கேட்டலாக் அணுகவும் விசாரணை தொடர்புக்காகவும் என் விவரங்களைப் பகிர மனப்பூர்வமாக சம்மதிக்கிறேன் (டெமோ சம்மதம்).",
+          authSubmit: "பதிவு செய்து கேட்டலாக் திற",
+          authLeadsTitle: "Owner Lead View (டெமோ)",
+          authLeadsSub: "கஸ்டமர் லீட்ஸ் எப்படித் தெரியும் எனப் பார்க்க",
+          authFooterNote: "Android, iPhone & Desktop தயார் மாதிரி • Live பதிப்பில் லீட்ஸ் நேரடியாக Admin Panel / Database-க்குச் செல்லும்",
+          errName: "தயவுசெய்து உங்கள் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துகள்).",
+          errEmail: "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+          errPhone: "சரியான தொடர்பு எண்ணை உள்ளிடவும் (10+ இலக்கங்கள்).",
+          errConsent: "தொடர சம்மதப் பெட்டியை டிக் செய்யவும்.",
+          welcomeToast: "டெமோ கேட்டலாக் திறக்கப்பட்டது!",
+          signedOutToast: "வெளியேறினீர்கள் (Signed Out).",
+          accountDeletedToast: "டெமோ கணக்கும் தரவும் நீக்கப்பட்டது.",
+          welcomePrefix: "வணக்கம்,",
+          leadsBtn: "லீட்ஸ்",
+          signOut: "வெளியேறு",
+          // Leads Modal
+          leadsTitle: "பதிவான கஸ்டமர் லீட்ஸ்",
+          leadsSub: "டெமோ முன்னோட்டத்திற்காக இந்த browser-ல் மட்டுமே சேமிக்கப்பட்டது.",
+          leadsStatTotalLabel: "மொத்த டெமோ லீட்ஸ்",
+          leadsStatMode: "லோக்கல் மாதிரி",
+          leadsStatModeLabel: "Live: Cloud DB / Sheet",
+          cuLabel: "தற்போது உள்நுழைந்துள்ளவர்",
+          deleteAccount: "கணக்கை நீக்கு",
+          confirmTap: "மீண்டும் தொடுக?",
+          sampleEntryBadge: "மாதிரி பதிவு",
+          youBadge: "நீங்கள்",
+          consentBadge: "சம்மதம் ✓",
+          leadsEmpty: "டெமோ லீட்ஸ் எதுவும் இல்லை. சோதிக்க பதிவு செய்யவும்!",
+          exportCsv: "CSV டவுன்லோட்",
+          clearAll: "அனைத்தையும் நீக்கு",
+          clearedToast: "அனைத்து டெமோ லீட்ஸும் நீக்கப்பட்டன.",
+          csvExportedToast: "லீட்ஸ் CSV டவுன்லோட் ஆனது!",
+          leadsComplianceNote: "குறிப்பு: Play Store / App Store ஆப்பில் Sign-Up இருந்தால் Privacy Policy, சம்மதம் மற்றும் Account Deletion வசதி அவசியம்.",
+          // Catalog
+          searchPlaceholder: "பாகம் பெயர், கோடு அல்லது மெஷின் தேடுக...",
+          retail: "சில்லறை",
+          wholesale: "மொத்தம்",
+          demoPrices: "மாதிரி விலை",
+          modeHintRetail: "மாதிரி சில்லறை விலைகள்",
+          modeHintWholesale: "மாதிரி மொத்த விலைகள் (~15% குறைவு)",
+          productsFound: (n) => `${n} பொருட்கள் கிடைத்தன`,
+          add: "+ சேர்க்க",
+          emptyText: "பொருத்தமான ஸ்பேர் பார்ட் எதுவும் கிடைக்கவில்லை.",
+          showAll: "அனைத்தையும் காட்டு",
+          footerNote: "மாதிரி முன்னோட்டம் • Add-to-Home-Screen (PWA) தயார் — App டவுன்லோட் தேவையில்லை",
+          howToInstall: "இன்ஸ்டால் செய்யும் முறை",
+          viewEnquiry: "விசாரணை பட்டியல்",
+          selectVariant: "அளவு / வகை தேர்வு:",
+          rateRetail: "மாதிரி சில்லறை விலை (Demo)",
+          rateWholesale: "மாதிரி மொத்த விலை (~15% குறைவு, Demo)",
+          inStock: "மாதிரி: கையிருப்பு உள்ளது",
+          addToEnquiry: "விசாரணை பட்டியலில் சேர்க்க",
+          enqTitle: "விசாரணை / ஆர்டர் பட்டியல்",
+          enqEmpty: "உங்கள் விசாரணை பட்டியல் காலியாக உள்ளது.",
+          enqTotal: "மாதிரி மொத்தத் தொகை (Demo)",
+          buyerPlaceholder: "வாங்குபவர் / கம்பெனி பெயர் (விருப்பினால்)",
+          genMsg: "விசாரணை மெசேஜ் உருவாக்கு",
+          copyMsg: "மெசேஜ் நகலெடு",
+          copied: "நகலெடுக்கப்பட்டது!",
+          addedToast: "பட்டியலில் சேர்க்கப்பட்டது",
+          instTitle: "இன்ஸ்டால் செய்யும் 3 எளிய வழிகள்",
+          instSteps: [
+            "1. இந்த லிங்கை Google Chrome (Android) அல்லது Safari (iPhone)-ல் திறக்கவும்.",
+            "2. Chrome-ல் மூன்று புள்ளி (⋮) அல்லது Safari-ல் Share பட்டனை அழுத்தவும்.",
+            "3. \"Add to Home Screen\" தேர்வு செய்தால், Store டவுன்லோட் இல்லாமலே ஆப் போல ஐகான் சேரும்."
+          ],
+          close: "மூடு",
+          msgHeader: "வணக்கம்! தையல் மெஷின் ஸ்பேர் பார்ட்ஸ் விசாரணை (மாதிரி டெமோ)",
+          msgMode: "விலை முறை",
+          msgBuyer: "வாங்குபவர் / கம்பெனி",
+          msgItems: "தேர்ந்தெடுத்த பாகங்கள்",
+          msgTotal: "மாதிரி மொத்தத் தொகை",
+          msgFooter: "குறிப்பு: இது மாதிரி முன்னோட்டம் மட்டுமே. இறுதி விலை மற்றும் கையிருப்பு நேரடியாக உறுதிசெய்யப்படும்.",
+          cats: {
+            all: "அனைத்தும்",
+            power: "பவர் மெஷின்",
+            normal: "நார்மல் / சிங்கர்",
+            overlock: "ஓவர்லாக்",
+            buttonhole: "காஜா (Buttonhole)",
+            button: "பட்டன் தைக்கும்"
+          }
+        }
+      };
+
+      /* -----------------------------
+         CUSTOM INLINE SVG TECHNICAL LINE ART
+      ------------------------------ */
+      function getPartSvg(id, size = 96) {
+        const s = "var(--svg-stroke)";
+        const a = "var(--svg-stroke-alt)";
+        const f = "var(--svg-fill)";
+        const map = {
+          "SM-NDL-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <rect x="28" y="18" width="11" height="26" rx="2.5" fill="${f}" stroke="${s}" stroke-width="2.2"/>
+            <path d="M31 44 L36 44 L34.5 96 L33.5 106 L32.5 96 Z" fill="${f}" stroke="${s}" stroke-width="2"/>
+            <line x1="33.5" y1="88" x2="33.5" y2="96" stroke="var(--emerald)" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="55" y="24" width="10" height="23" rx="2" fill="${f}" stroke="${a}" stroke-width="2"/>
+            <path d="M57.5 47 L62.5 47 L61 92 L60 102 L59 92 Z" fill="${f}" stroke="${a}" stroke-width="1.8"/>
+            <rect x="80" y="30" width="9" height="20" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/>
+            <path d="M82 50 L87 50 L85.5 88 L84.5 97 L83.5 88 Z" fill="${f}" stroke="${s}" stroke-width="1.8"/>
+          </svg>`,
+          "SM-SHT-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="34" fill="${f}" stroke="${s}" stroke-width="2.3"/>
+            <circle cx="60" cy="60" r="22" stroke="${a}" stroke-width="2" stroke-dasharray="5 3"/>
+            <circle cx="60" cy="60" r="10" fill="var(--svg-bg)" stroke="${s}" stroke-width="2.2"/>
+            <path d="M60 22 C78 22, 92 34, 96 50" stroke="var(--emerald)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M82 32 L98 20 L92 40 Z" fill="${f}" stroke="${s}" stroke-width="2"/>
+            <rect x="52" y="88" width="16" height="8" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/>
+          </svg>`,
+          "SM-PFT-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <rect x="50" y="18" width="16" height="36" rx="3" fill="${f}" stroke="${s}" stroke-width="2.2"/>
+            <circle cx="58" cy="30" r="3.5" fill="var(--svg-bg)" stroke="${s}" stroke-width="1.8"/>
+            <path d="M58 54 L58 68 L34 68 C26 68, 22 76, 22 84 L92 84 C96 84, 98 80, 96 76 L88 68 L66 68" fill="${f}" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="26" y1="88" x2="94" y2="88" stroke="var(--emerald)" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+          "SM-PSC-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <rect x="40" y="18" width="40" height="16" rx="5" fill="${f}" stroke="${s}" stroke-width="2.3"/>
+            <line x1="50" y1="20" x2="50" y2="32" stroke="${a}" stroke-width="1.8"/>
+            <line x1="60" y1="20" x2="60" y2="32" stroke="${a}" stroke-width="1.8"/>
+            <line x1="70" y1="20" x2="70" y2="32" stroke="${a}" stroke-width="1.8"/>
+            <rect x="52" y="34" width="16" height="58" rx="2" fill="${f}" stroke="${s}" stroke-width="2.2"/>
+            <path d="M52 44 L68 48 M52 54 L68 58 M52 64 L68 68 M52 74 L68 78 M52 84 L68 88" stroke="${s}" stroke-width="2"/>
+            <rect x="46" y="92" width="28" height="10" rx="3" fill="${f}" stroke="var(--emerald)" stroke-width="2.2"/>
+          </svg>`,
+          "SM-FDG-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <path d="M18 70 L102 70 L102 86 C102 90, 98 94, 94 94 L26 94 C22 94, 18 90, 18 86 Z" fill="${f}" stroke="${s}" stroke-width="2.2"/>
+            <path d="M24 70 L30 54 L36 70 L42 54 L48 70 L54 54 L60 70 L66 54 L72 70 L78 54 L84 70 L90 54 L96 70" fill="${f}" stroke="var(--emerald)" stroke-width="2.3" stroke-linejoin="round"/>
+            <circle cx="34" cy="82" r="4" fill="var(--svg-bg)" stroke="${a}" stroke-width="1.8"/>
+            <circle cx="86" cy="82" r="4" fill="var(--svg-bg)" stroke="${a}" stroke-width="1.8"/>
+          </svg>`,
+          "SM-BLT-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <path d="M24 76 L58 24 C66 12, 86 16, 94 30 C102 44, 96 64, 82 72 L40 96 C26 102, 16 90, 24 76 Z" fill="${f}" stroke="${s}" stroke-width="2.4"/>
+            <path d="M34 74 L60 36 C65 28, 78 30, 82 38 C86 46, 82 58, 74 62 L44 80 C36 84, 30 79, 34 74 Z" fill="var(--svg-bg)" stroke="${a}" stroke-width="2"/>
+            <circle cx="72" cy="44" r="10" stroke="var(--emerald)" stroke-width="2" stroke-dasharray="4 3"/>
+          </svg>`,
+          "SM-PDL-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <path d="M18 82 L88 40 C94 36, 102 42, 100 50 L96 86 L24 94 C18 94, 14 86, 18 82 Z" fill="${f}" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="36" y1="74" x2="76" y2="50" stroke="${a}" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="42" y1="80" x2="82" y2="56" stroke="${a}" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="20" y="92" width="80" height="8" rx="3" fill="${f}" stroke="var(--emerald)" stroke-width="2"/>
+          </svg>`,
+          "SM-MTR-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <rect x="24" y="34" width="60" height="48" rx="8" fill="${f}" stroke="${s}" stroke-width="2.4"/>
+            <line x1="34" y1="45" x2="74" y2="45" stroke="${a}" stroke-width="2"/>
+            <line x1="34" y1="54" x2="74" y2="54" stroke="${a}" stroke-width="2"/>
+            <line x1="34" y1="63" x2="74" y2="63" stroke="${a}" stroke-width="2"/>
+            <rect x="84" y="46" width="16" height="24" rx="3" fill="${f}" stroke="var(--emerald)" stroke-width="2.2"/>
+            <rect x="34" y="82" width="40" height="10" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/>
+          </svg>`,
+          "SM-CLT-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="36" fill="${f}" stroke="${s}" stroke-width="2.4"/>
+            <circle cx="60" cy="60" r="24" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="8" stroke-dasharray="14 6"/>
+            <circle cx="60" cy="60" r="10" fill="${f}" stroke="${s}" stroke-width="2.2"/>
+          </svg>`,
+          "SM-OVL-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <path d="M24 88 C28 54, 48 36, 78 32 L92 26 L88 40 C66 48, 48 64, 42 90 Z" fill="${f}" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M68 58 L96 58 L92 94 L72 94 Z" fill="${f}" stroke="var(--emerald)" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="34" cy="82" r="3.5" fill="var(--svg-bg)" stroke="${s}" stroke-width="1.8"/>
+          </svg>`,
+          "SM-KJA-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <rect x="24" y="42" width="72" height="44" rx="10" fill="${f}" stroke="${s}" stroke-width="2.4"/>
+            <rect x="44" y="56" width="32" height="16" rx="8" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="2.5"/>
+            <rect x="55" y="18" width="10" height="34" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/>
+            <path d="M55 52 L60 62 L65 52" fill="var(--emerald)"/>
+          </svg>`,
+          "SM-BTN-01": `<svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none">
+            <path d="M22 62 C22 40, 38 24, 60 24 C82 24, 98 40, 98 62" stroke="${a}" stroke-width="3" fill="none"/>
+            <circle cx="60" cy="64" r="24" fill="${f}" stroke="${s}" stroke-width="2.4"/>
+            <circle cx="52" cy="56" r="3" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <circle cx="68" cy="56" r="3" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <circle cx="52" cy="72" r="3" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <circle cx="68" cy="72" r="3" fill="var(--svg-bg)" stroke="var(--emerald)" stroke-width="2"/>
+            <rect x="24" y="88" width="72" height="10" rx="3" fill="${f}" stroke="${s}" stroke-width="2"/>
+          </svg>`
+        };
+        return map[id] || map["SM-SHT-01"];
+      }
+
+      /* -----------------------------
+         12 SPARE PARTS DATA (EN / HI / TA)
+      ------------------------------ */
+      const PARTS = [
+        {
+          id: "SM-NDL-01",
+          cats: ["normal", "power", "overlock"],
+          retail: 45,
+          wholesale: 38,
+          variants: ["Size 11", "Size 14", "Size 16", "Size 18"],
+          en: {
+            name: "Sewing Needle",
+            machines: "Normal / Power / Overlock",
+            desc: "Precision-tempered industrial sewing needles available in multiple sizes to suit light, medium, and heavy fabrics."
+          },
+          hi: {
+            name: "सिलाई सुई (Needle)",
+            machines: "नॉर्मल / पावर / ओवरलॉक",
+            desc: "हल्के, मध्यम और भारी कपड़ों के लिए विभिन्न साइज़ में उपलब्ध मजबूत इंडस्ट्रियल सिलाई सुइयाँ।"
+          },
+          ta: {
+            name: "தையல் ஊசி (Needle)",
+            machines: "நார்மல் / பவர் / ஓவர்லாக்",
+            desc: "மெல்லிய, நடுத்தர மற்றும் தடிமனான துணிகளுக்கு ஏற்ப பல அளவுகளில் கிடைக்கும் தரமான ஊசிகள்."
+          }
+        },
+        {
+          id: "SM-SHT-01",
+          cats: ["normal", "power"],
+          retail: 240,
+          wholesale: 204,
+          en: {
+            name: "Shuttle & Bobbin Case",
+            machines: "Normal / Singer, Power Machine",
+            desc: "Hardened steel shuttle hook and bobbin case assembly engineered for smooth, consistent lock-stitches."
+          },
+          hi: {
+            name: "शटल और बॉबिन केस",
+            machines: "नॉर्मल / सिंगर, पावर मशीन",
+            desc: "साफ और संतुलित लॉक-स्टिच के लिए मजबूत स्टील शटल हुक और बॉबिन केस सेट।"
+          },
+          ta: {
+            name: "ஷட்டில் & பாபின் கேஸ்",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின்",
+            desc: "கீழ் நூல் சுற்றி சீரான தையல் போடும் உறுதியான உலோக ஷட்டில் மற்றும் பாபின் கேஸ் செட்."
+          }
+        },
+        {
+          id: "SM-PFT-01",
+          cats: ["normal", "power"],
+          retail: 120,
+          wholesale: 102,
+          en: {
+            name: "Presser Foot",
+            machines: "Normal / Singer, Power Machine",
+            desc: "Balanced steel presser foot that holds fabric evenly against the feed dog for straight, accurate seams."
+          },
+          hi: {
+            name: "प्रेशर फुट",
+            machines: "नॉर्मल / सिंगर, पावर मशीन",
+            desc: "सीधी और सटीक सिलाई के लिए कपड़े को फीड डॉग पर समान रूप से दबाकर रखने वाला प्रेशर फुट।"
+          },
+          ta: {
+            name: "பிரஷர் ஃபுட் (Presser Foot)",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின்",
+            desc: "துணியை மேலிருந்து சமமாக அழுத்திப் பிடித்து நேரான தையல் போட உதவும் கால்."
+          }
+        },
+        {
+          id: "SM-PSC-01",
+          cats: ["normal", "power"],
+          retail: 65,
+          wholesale: 55,
+          en: {
+            name: "Pressure Adjusting Screw",
+            machines: "Normal / Singer, Power Machine",
+            desc: "Top-head tension screw allowing quick adjustment of presser foot pressure for different fabric thicknesses."
+          },
+          hi: {
+            name: "प्रेशर एडजस्टिंग स्क्रू",
+            machines: "नॉर्मल / सिंगर, पावर मशीन",
+            desc: "कपड़े की मोटाई के अनुसार प्रेशर फुट का दबाव कम या ज़्यादा करने वाला हेड स्क्रू।"
+          },
+          ta: {
+            name: "பிரஷர் அட்ஜஸ்டிங் ஸ்க்ரூ",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின்",
+            desc: "Head மேலே இருந்து துணித் தடிமனுக்கு ஏற்ப Presser Foot அழுத்தத்தைச் சரிசெய்யும் ஸ்க்ரூ."
+          }
+        },
+        {
+          id: "SM-FDG-01",
+          cats: ["normal", "power", "overlock"],
+          retail: 95,
+          wholesale: 81,
+          en: {
+            name: "Feed Dog",
+            machines: "Normal / Singer, Power Machine, Overlock",
+            desc: "Durable serrated feed teeth plate that smoothly advances fabric under the needle during stitching."
+          },
+          hi: {
+            name: "फीड डॉग (Feed Dog)",
+            machines: "नॉर्मल / सिंगर, पावर मशीन, ओवरलॉक",
+            desc: "सिलाई के दौरान कपड़े को नीचे से आगे बढ़ाने वाले टिकाऊ दांतों वाली प्लेट।"
+          },
+          ta: {
+            name: "ஃபீட் டாக் (Feed Dog)",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின், ஓவர்லாக்",
+            desc: "துணிக்குக் கீழே இருந்து தையலின்போது துணியை முன்னோக்கி நகர்த்தும் உறுதியான பற்கள்."
+          }
+        },
+        {
+          id: "SM-BLT-01",
+          cats: ["normal", "power", "overlock"],
+          retail: 110,
+          wholesale: 94,
+          variants: ['42"', '44"', '46"'],
+          en: {
+            name: "Drive Belt / V-Belt",
+            machines: "Normal / Singer, Power Machine, Overlock",
+            desc: "High-grip industrial V-belt designed for slip-free power transfer from motor to sewing head."
+          },
+          hi: {
+            name: "ड्राइव बेल्ट / वी-बेल्ट",
+            machines: "नॉर्मल / सिंगर, पावर मशीन, ओवरलॉक",
+            desc: "मोटर से मशीन हेड तक बिना फिसले पावर पहुँचाने वाला मजबूत वी-बेल्ट।"
+          },
+          ta: {
+            name: "டிரைவ் பெல்ட் / V-Belt",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின், ஓவர்லாக்",
+            desc: "மோட்டார் சுழற்சியை மெஷின் Head-க்கு வழுக்காமல் கடத்தும் தரமான பெல்ட்."
+          }
+        },
+        {
+          id: "SM-PDL-01",
+          cats: ["normal", "power"],
+          retail: 380,
+          wholesale: 323,
+          en: {
+            name: "Clutch / Speed Pedal",
+            machines: "Normal / Singer, Power Machine",
+            desc: "Heavy-duty foot pedal plate offering smooth start, braking, and responsive speed control."
+          },
+          hi: {
+            name: "क्लच / स्पीड पेडल",
+            machines: "नॉर्मल / सिंगर, पावर मशीन",
+            desc: "आसान स्टार्ट, स्टॉप और सटीक स्पीड कंट्रोल के लिए मजबूत फुट पेडल।"
+          },
+          ta: {
+            name: "கிளட்ச் / ஸ்பீட் பெடல்",
+            machines: "நார்மல் / சிங்கர், பவர் மெஷின்",
+            desc: "மெஷின் வேகத்தைத் துல்லியமாகக் கட்டுப்படுத்தும் உறுதியான கால் பெடல்."
+          }
+        },
+        {
+          id: "SM-MTR-01",
+          cats: ["power"],
+          retail: 2950,
+          wholesale: 2508,
+          variants: ["1/2 HP", "3/4 HP"],
+          en: {
+            name: "Power / Clutch Motor",
+            machines: "Power Machine",
+            desc: "Industrial high-speed clutch motor built for continuous garment factory operation."
+          },
+          hi: {
+            name: "पावर / क्लच मोटर",
+            machines: "पावर मशीन",
+            desc: "लगातार गारमेंट फैक्ट्री उपयोग के लिए हाई-स्पीड इंडस्ट्रियल क्लच मोटर।"
+          },
+          ta: {
+            name: "பவர் / கிளட்ச் மோட்டார்",
+            machines: "பவர் மெஷின்",
+            desc: "கார்மென்ட்ஸ் ஃபேக்டரி வேகத் தையலுக்கான பிரத்யேகத் தொழில்துறை கிளட்ச் மோட்டார்."
+          }
+        },
+        {
+          id: "SM-CLT-01",
+          cats: ["power"],
+          retail: 160,
+          wholesale: 136,
+          en: {
+            name: "Clutch Shoe / Cork Pad",
+            machines: "Power Machine",
+            desc: "High-friction cork pad replacement enabling crisp engagement and instant stopping on clutch motors."
+          },
+          hi: {
+            name: "क्लच शू / कॉर्क पैड",
+            machines: "पावर मशीन",
+            desc: "क्लच मोटर के तुरंत एंगेज और ब्रेक के लिए हाई-फ्रिक्शन कॉर्क पैड।"
+          },
+          ta: {
+            name: "கிளட்ச் ஷூ / கார்க் பேட்",
+            machines: "பவர் மெஷின்",
+            desc: "பவர் மோட்டாரை Head-உடன் இணைத்து உடனே நிறுத்தும் உராய்வு கிளட்ச் பேட்."
+          }
+        },
+        {
+          id: "SM-OVL-01",
+          cats: ["overlock"],
+          retail: 320,
+          wholesale: 272,
+          en: {
+            name: "Looper & Cutter Knife",
+            machines: "Overlock",
+            desc: "Matched overlock looper and trimming knife set for clean, fray-free edge finishing."
+          },
+          hi: {
+            name: "लूपर और कटर नाइफ",
+            machines: "ओवरलॉक",
+            desc: "साफ और मजबूत ओवरलॉक किनारों के लिए लूपर और कटिंग ब्लेड सेट।"
+          },
+          ta: {
+            name: "லூப்பர் & கட்டர் கத்தி",
+            machines: "ஓவர்லாக்",
+            desc: "துணி ஓரங்களை நேர்த்தியாக வெட்டி ஓவர்லாக் தையல் போடும் பாகங்கள்."
+          }
+        },
+        {
+          id: "SM-KJA-01",
+          cats: ["buttonhole"],
+          retail: 420,
+          wholesale: 357,
+          en: {
+            name: "Buttonhole Knife & Clamp",
+            machines: "Buttonhole",
+            desc: "Sharp precision slotting knife and holding clamp assembly designed for neat buttonhole finishing."
+          },
+          hi: {
+            name: "बटनहोल (काज) नाइफ और क्लैंप",
+            machines: "काज / बटनहोल",
+            desc: "सटीक और साफ काज (बटनहोल) काटने व पकड़ने के लिए मजबूत ब्लेड और क्लैंप सेट।"
+          },
+          ta: {
+            name: "காஜா பிளேட் & க்ளாம்ப்",
+            machines: "காஜா (Buttonhole)",
+            desc: "பட்டன் துளை (காஜா) போட்டு நடுவில் துல்லியமாக வெட்டும் பாகங்கள்."
+          }
+        },
+        {
+          id: "SM-BTN-01",
+          cats: ["button"],
+          retail: 350,
+          wholesale: 298,
+          en: {
+            name: "Button Attach Clamp",
+            machines: "Button Attach",
+            desc: "Precision grip clamp that securely holds flat and shank buttons during rapid stitching cycles."
+          },
+          hi: {
+            name: "बटन अटैच क्लैंप",
+            machines: "बटन अटैच",
+            desc: "तेज़ सिलाई के दौरान बटन को मजबूती से पकड़कर रखने वाला क्लैंप।"
+          },
+          ta: {
+            name: "பட்டன் அட்டாச் க்ளாம்ப்",
+            machines: "பட்டன் தைக்கும் மெஷின்",
+            desc: "பட்டனை உறுதியாகப் பிடித்து நிலையாகத் தைக்க உதவும் க்ளாம்ப்."
+          }
+        }
+      ];
+
+      const CAT_KEYS = ["all", "power", "normal", "overlock", "buttonhole", "button"];
+
+      /* -----------------------------
+         LOAD INITIAL DEMO LEADS & SESSION
+      ------------------------------ */
+      function loadInitialLeads() {
+        const raw = readStorage(STORAGE_LEADS_KEY);
+        if (raw === null) {
+          const sample = [
+            {
+              id: "SAMPLE-01",
+              name: "Sample Buyer (Demo)",
+              email: "sample.buyer@example.com",
+              phone: "+91 00000 00000",
+              company: "Example Textiles",
+              consent: true,
+              createdAt: new Date().toISOString(),
+              isSample: true
+            }
+          ];
+          writeStorage(STORAGE_LEADS_KEY, JSON.stringify(sample));
+          return sample;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function loadActiveUser() {
+        const raw = readStorage(STORAGE_USER_KEY);
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* -----------------------------
+         STATE (DEFAULT: 100% ENGLISH, DARK)
+      ------------------------------ */
+      const state = {
+        lang: "en",
+        theme: "dark",
+        mode: "retail",
+        category: "all",
+        query: "",
+        cart: [],
+        activePart: null,
+        pmVariant: null,
+        pmQty: 1,
+        leads: loadInitialLeads(),
+        activeUser: loadActiveUser(),
+        confirmClearTimer: null,
+        confirmClearArmed: false,
+        confirmDelTimer: null,
+        confirmDelArmed: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const tr = () => UI[state.lang];
+      const getPrice = (p) => (state.mode === "wholesale" ? p.wholesale : p.retail);
+      const formatINR = (n) => "₹" + n.toLocaleString("en-IN");
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function formatDateTime(iso) {
+        try {
+          return new Date(iso).toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function saveLeads() {
+        writeStorage(STORAGE_LEADS_KEY, JSON.stringify(state.leads));
+      }
+
+      function saveActiveUser() {
+        writeStorage(STORAGE_USER_KEY, state.activeUser ? JSON.stringify(state.activeUser) : null);
+      }
+
+      /* -----------------------------
+         AUTH GATE VISIBILITY
+      ------------------------------ */
+      function syncViewVisibility() {
+        const signedIn = Boolean(state.activeUser);
+        $("authGate").classList.toggle("hidden", signedIn);
+        $("catalogMain").classList.toggle("hidden", !signedIn);
+        if (signedIn) {
+          $("accountWelcome").textContent = `${tr().welcomePrefix} ${state.activeUser.name}`;
+          const extra = state.activeUser.company ? `${state.activeUser.company} • ` : "";
+          $("accountEmailPreview").textContent = `${extra}${state.activeUser.phone}`;
+          if (!$("buyerNameInput").value.trim()) {
+            $("buyerNameInput").value = state.activeUser.company
+              ? `${state.activeUser.name} (${state.activeUser.company})`
+              : state.activeUser.name;
+          }
+        }
+        const totalLeads = state.leads.length;
+        $("authLeadsCountBadge").textContent = totalLeads;
+        $("leadsCountBadge").textContent = totalLeads;
+        $("stickyEnquiryBar").classList.toggle("hidden", !signedIn || getCartCount() === 0);
+      }
+
+      /* -----------------------------
+         RENDER UI LABELS & CONTROLS
+      ------------------------------ */
+      function renderLabels() {
+        const t = tr();
+        document.documentElement.lang = state.lang;
+
+        $("demoBadge").textContent = t.demoBadge;
+        $("logoSubtext").textContent = t.logoSub;
+        $("companyNameText").textContent = t.companyName;
+        $("companyTaglineText").textContent = t.companyTagline;
+        $("addressTag").textContent = t.addressTag;
+        $("companyAddressText").textContent = t.addressText;
+
+        // Auth Gate labels
+        $("authLogoSub").textContent = t.logoSub;
+        $("authGateTag").textContent = t.authGateTag;
+        $("authCompanyName").textContent = t.companyName;
+        $("authTagline").textContent = t.authTagline;
+        $("authTitle").textContent = t.authTitle;
+        $("authSubtitle").textContent = t.authSubtitle;
+        $("authDemoNotice").textContent = t.authDemoNotice;
+        $("authNameLabel").innerHTML = `${escapeHtml(t.authNameLabel)} <span style="color: var(--danger);">*</span>`;
+        $("authNameInput").placeholder = t.authNamePh;
+        $("authEmailLabel").innerHTML = `${escapeHtml(t.authEmailLabel)} <span style="color: var(--danger);">*</span>`;
+        $("authEmailInput").placeholder = t.authEmailPh;
+        $("authPhoneLabel").innerHTML = `${escapeHtml(t.authPhoneLabel)} <span style="color: var(--danger);">*</span>`;
+        $("authPhoneInput").placeholder = t.authPhonePh;
+        $("authCompanyLabel").textContent = t.authCompanyLabel;
+        $("authCompanyInput").placeholder = t.authCompanyPh;
+        $("authConsentText").textContent = t.authConsentText;
+        $("authSubmitBtn").querySelector("span").textContent = t.authSubmit;
+        $("authLeadsTitle").textContent = t.authLeadsTitle;
+        $("authLeadsSub").textContent = t.authLeadsSub;
+        $("authFooterNote").textContent = t.authFooterNote;
+
+        // Account Bar & Leads Modal labels
+        $("leadsBtnLabel").textContent = t.leadsBtn;
+        $("signOutBtn").textContent = t.signOut;
+        $("leadsTitle").textContent = t.leadsTitle;
+        $("leadsSub").textContent = t.leadsSub;
+        $("leadsStatTotalLabel").textContent = t.leadsStatTotalLabel;
+        $("leadsStatMode").textContent = t.leadsStatMode;
+        $("leadsStatModeLabel").textContent = t.leadsStatModeLabel;
+        $("cuLabel").textContent = t.cuLabel;
+        $("cuDeleteBtn").textContent = state.confirmDelArmed ? t.confirmTap : t.deleteAccount;
+        $("leadsEmptyText").textContent = t.leadsEmpty;
+        $("exportLeadsBtn").textContent = t.exportCsv;
+        $("clearLeadsBtn").textContent = state.confirmClearArmed ? t.confirmTap : t.clearAll;
+        $("leadsComplianceNote").textContent = t.leadsComplianceNote;
+
+        // Catalog labels
+        $("searchInput").placeholder = t.searchPlaceholder;
+        $("demoPricesTag").textContent = t.demoPrices;
+        $("modeHint").textContent = state.mode === "wholesale" ? t.modeHintWholesale : t.modeHintRetail;
+        $("emptyText").textContent = t.emptyText;
+        $("resetFiltersBtn").textContent = t.showAll;
+        $("footerNote").textContent = t.footerNote;
+        $("openInstallBtn").textContent = t.howToInstall;
+        $("barTitle").textContent = t.viewEnquiry;
+
+        $("enqTitle").textContent = t.enqTitle;
+        $("enqEmptyText").textContent = t.enqEmpty;
+        $("enqTotalLabel").textContent = t.enqTotal;
+        $("buyerNameInput").placeholder = t.buyerPlaceholder;
+        $("generateMsgBtn").textContent = t.genMsg;
+        $("copyMsgBtn").textContent = t.copyMsg;
+
+        $("instTitle").textContent = t.instTitle;
+        $("instSteps").innerHTML = t.instSteps.map((line) => `<p>${line}</p>`).join("");
+        $("instDoneBtn").textContent = t.close;
+
+        // Language selector active state
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          const active = btn.dataset.lang === state.lang;
+          btn.style.background = active ? "var(--gold)" : "transparent";
+          btn.style.color = active ? "#0B0E14" : "var(--text-muted)";
+        });
+
+        // Retail / Wholesale toggle state
+        const rBtn = $("modeRetail");
+        const wBtn = $("modeWholesale");
+        rBtn.textContent = t.retail;
+        wBtn.textContent = t.wholesale;
+        rBtn.style.background = state.mode === "retail" ? "var(--gold)" : "transparent";
+        rBtn.style.color = state.mode === "retail" ? "#0B0E14" : "var(--text-muted)";
+        wBtn.style.background = state.mode === "wholesale" ? "var(--gold)" : "transparent";
+        wBtn.style.color = state.mode === "wholesale" ? "#0B0E14" : "var(--text-muted)";
+
+        // Theme icons
+        $("sunIcon").classList.toggle("hidden", state.theme === "light");
+        $("moonIcon").classList.toggle("hidden", state.theme !== "light");
+
+        syncViewVisibility();
+      }
+
+      /* -----------------------------
+         RENDER OWNER LEADS MODAL
+      ------------------------------ */
+      function renderLeadsModal() {
+        const t = tr();
+        $("leadsStatTotal").textContent = state.leads.length;
+        $("authLeadsCountBadge").textContent = state.leads.length;
+        $("leadsCountBadge").textContent = state.leads.length;
+
+        const cuCard = $("currentUserCard");
+        if (state.activeUser) {
+          cuCard.classList.remove("hidden");
+          $("cuName").textContent = state.activeUser.name;
+          $("cuDetails").textContent = `${state.activeUser.email} • ${state.activeUser.phone}`;
+          $("cuDeleteBtn").textContent = state.confirmDelArmed ? t.confirmTap : t.deleteAccount;
+        } else {
+          cuCard.classList.add("hidden");
+        }
+
+        const listEl = $("leadsListContainer");
+        const emptyEl = $("leadsEmptyState");
+        const actEl = $("leadsActionRow");
+
+        if (!state.leads.length) {
+          listEl.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          actEl.classList.add("hidden");
+          return;
+        }
+        emptyEl.classList.add("hidden");
+        actEl.classList.remove("hidden");
+
+        listEl.innerHTML = state.leads.map((lead) => {
+          const isMe = state.activeUser && state.activeUser.id === lead.id;
+          return `
+            <div class="rounded-xl p-3 border space-y-1.5" style="background: var(--surface-elevated); border-color: ${isMe ? "var(--emerald)" : "var(--border-strong)"};">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-extrabold" style="color: var(--text);">${escapeHtml(lead.name)}</span>
+                    ${isMe ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded" style="background: var(--emerald-soft); color: var(--emerald);">${escapeHtml(t.youBadge)}</span>` : ""}
+                    ${lead.isSample ? `<span class="gold-pill text-[9px] font-extrabold px-1.5 py-0.5 rounded">${escapeHtml(t.sampleEntryBadge)}</span>` : ""}
+                    ${lead.consent ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border" style="border-color: var(--border-strong); color: var(--text-muted);">${escapeHtml(t.consentBadge)}</span>` : ""}
+                  </div>
+                  ${lead.company ? `<div class="text-[10.5px] font-semibold mt-0.5" style="color: var(--gold);">${escapeHtml(lead.company)}</div>` : ""}
+                </div>
+                <button type="button" class="lead-del-btn w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0" style="color: var(--danger); background: var(--danger-soft);" data-id="${escapeHtml(lead.id)}" aria-label="Remove lead">✕</button>
+              </div>
+              <div class="text-[10.5px] space-y-0.5" style="color: var(--text-muted);">
+                <div class="truncate">✉ ${escapeHtml(lead.email)}</div>
+                <div>☎ ${escapeHtml(lead.phone)}</div>
+              </div>
+              <div class="text-[9.5px]" style="color: var(--text-muted); opacity: 0.8;">
+                ${escapeHtml(formatDateTime(lead.createdAt))}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll(".lead-del-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            state.leads = state.leads.filter((l) => l.id !== id);
+            saveLeads();
+            if (state.activeUser && state.activeUser.id === id) {
+              state.activeUser = null;
+              saveActiveUser();
+            }
+            syncViewVisibility();
+            renderLeadsModal();
+          });
+        });
+      }
+
+      function exportLeadsCsv() {
+        if (!state.leads.length) return;
+        const headers = ["Name", "Company", "Email", "Contact Number", "Consent", "Registered At", "Entry Type"];
+        const rows = state.leads.map((l) => [
+          csvCell(l.name),
+          csvCell(l.company || ""),
+          csvCell(l.email),
+          csvCell(l.phone),
+          csvCell(l.consent ? "Yes" : "No"),
+          csvCell(formatDateTime(l.createdAt)),
+          csvCell(l.isSample ? "Sample" : "Demo Lead")
+        ].join(","));
+        const csv = "\uFEFF" + headers.map(csvCell).join(",") + "\n" + rows.join("\n");
+        try {
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "demo_customer_leads.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(tr().csvExportedToast);
+        } catch (e) {
+          showToast("CSV export not supported on this browser.");
+        }
+      }
+
+      /* -----------------------------
+         CATALOG RENDERING
+      ------------------------------ */
+      function renderCategories() {
+        const t = tr();
+        $("categoryChips").innerHTML = CAT_KEYS.map((key) => {
+          const active = state.category === key;
+          return `<button type="button" data-cat="${key}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition"
+            style="${active
+              ? "background: var(--gold-soft); color: var(--gold); border-color: var(--gold);"
+              : "background: var(--surface); color: var(--text-muted); border-color: var(--border);"}">
+            ${t.cats[key]}
+          </button>`;
+        }).join("");
+
+        $("categoryChips").querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.category = btn.dataset.cat;
+            renderCategories();
+            renderCatalog();
+          });
+        });
+      }
+
+      function getFiltered() {
+        const q = state.query.trim().toLowerCase();
+        return PARTS.filter((p) => {
+          const catOk = state.category === "all" || p.cats.includes(state.category);
+          if (!catOk) return false;
+          if (!q) return true;
+          const hay = [
+            p.id,
+            p.en.name, p.en.machines,
+            p.hi.name, p.hi.machines,
+            p.ta.name, p.ta.machines
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderCatalog() {
+        const t = tr();
+        const items = getFiltered();
+        $("countReadout").textContent = t.productsFound(items.length);
+
+        const grid = $("catalogGrid");
+        const empty = $("emptyState");
+        if (!items.length) {
+          grid.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        grid.innerHTML = items.map((p) => {
+          const loc = p[state.lang];
+          const qty = state.cart.filter((i) => i.id === p.id).reduce((s, i) => s + i.qty, 0);
+          return `
+            <article class="card rounded-2xl overflow-hidden flex flex-col">
+              <button type="button" class="open-part w-full text-left" data-id="${p.id}">
+                <div class="relative py-2.5 flex items-center justify-center border-b" style="background: var(--svg-bg); border-color: var(--border);">
+                  <span class="absolute top-1.5 left-1.5 gold-pill text-[9px] font-extrabold px-1.5 py-0.5 rounded">${p.id}</span>
+                  ${getPartSvg(p.id, 92)}
+                </div>
+                <div class="p-2.5 pb-1.5">
+                  <h3 class="text-xs font-bold leading-snug line-clamp-2" style="color: var(--text);">${loc.name}</h3>
+                  <p class="text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">${loc.machines}</p>
+                </div>
+              </button>
+              <div class="px-2.5 pb-2.5 mt-auto space-y-2">
+                <div class="flex items-baseline justify-between gap-1">
+                  <span class="text-sm font-extrabold" style="color: var(--gold);">${formatINR(getPrice(p))}</span>
+                  <span class="text-[9px]" style="color: var(--text-muted);">${t.demoPrices}</span>
+                </div>
+                ${qty === 0
+                  ? `<button type="button" class="quick-add w-full py-1.5 rounded-xl text-[11px] font-extrabold emerald-btn" data-id="${p.id}">${t.add}</button>`
+                  : `<div class="flex items-center justify-between rounded-xl border overflow-hidden" style="background: var(--emerald-soft); border-color: var(--emerald);">
+                      <button type="button" class="quick-dec px-3 py-1 text-sm font-extrabold" style="color: var(--emerald);" data-id="${p.id}">−</button>
+                      <span class="text-xs font-extrabold" style="color: var(--text);">${qty}</span>
+                      <button type="button" class="quick-inc px-3 py-1 text-sm font-extrabold" style="color: var(--emerald);" data-id="${p.id}">+</button>
+                    </div>`
+                }
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".open-part").forEach((b) => {
+          b.addEventListener("click", () => openProductModal(b.dataset.id));
+        });
+        grid.querySelectorAll(".quick-add, .quick-inc").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const p = PARTS.find((x) => x.id === b.dataset.id);
+            if (p && p.variants && !state.cart.some((i) => i.id === p.id)) {
+              openProductModal(p.id);
+            } else {
+              addToCart(p.id, p.variants ? p.variants[0] : null, 1);
+            }
+          });
+        });
+        grid.querySelectorAll(".quick-dec").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = state.cart.findIndex((i) => i.id === b.dataset.id);
+            if (idx === -1) return;
+            state.cart[idx].qty -= 1;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            updateCartUI();
+            renderCatalog();
+          });
+        });
+      }
+
+      /* -----------------------------
+         CART / ENQUIRY LOGIC
+      ------------------------------ */
+      function getCartCount() {
+        return state.cart.reduce((s, i) => s + i.qty, 0);
+      }
+
+      function getCartTotal() {
+        return state.cart.reduce((s, i) => {
+          const p = PARTS.find((x) => x.id === i.id);
+          return s + (p ? getPrice(p) * i.qty : 0);
+        }, 0);
+      }
+
+      function addToCart(id, variant, qty) {
+        const key = `${id}__${variant || ""}`;
+        const existing = state.cart.find((i) => i.key === key);
+        if (existing) existing.qty += qty;
+        else state.cart.push({ key, id, variant: variant || null, qty });
+        updateCartUI();
+        renderCatalog();
+        showToast(tr().addedToast);
+      }
+
+      function updateCartUI() {
+        const count = getCartCount();
+        const total = getCartTotal();
+        $("stickyEnquiryBar").classList.toggle("hidden", !state.activeUser || count === 0);
+        $("barItemCount").textContent = count;
+        $("barTotal").textContent = formatINR(total);
+        renderEnquiryList();
+      }
+
+      function renderEnquiryList() {
+        const t = tr();
+        $("enqSub").textContent = `${state.mode === "wholesale" ? t.wholesale : t.retail} • ${t.demoPrices}`;
+        const listEl = $("enqItemsList");
+        const emptyEl = $("enqEmptyState");
+        const formEl = $("enqFormArea");
+
+        if (!state.cart.length) {
+          listEl.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          formEl.classList.add("hidden");
+          $("msgPreviewWrap").classList.add("hidden");
+          return;
+        }
+        emptyEl.classList.add("hidden");
+        formEl.classList.remove("hidden");
+
+        listEl.innerHTML = state.cart.map((item) => {
+          const p = PARTS.find((x) => x.id === item.id);
+          if (!p) return "";
+          const loc = p[state.lang];
+          return `
+            <div class="rounded-2xl p-2.5 border flex items-center gap-2.5" style="background: var(--surface-elevated); border-color: var(--border);">
+              <div class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0" style="background: var(--svg-bg); border-color: var(--border);">
+                ${getPartSvg(p.id, 38)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold" style="color: var(--gold);">${p.id}</span>
+                  ${item.variant ? `<span class="text-[9px] px-1.5 rounded border" style="border-color: var(--border-strong); color: var(--text-muted);">${escapeHtml(item.variant)}</span>` : ""}
+                </div>
+                <div class="text-xs font-bold truncate" style="color: var(--text);">${loc.name}</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">${formatINR(getPrice(p))} × ${item.qty} = <strong style="color: var(--gold);">${formatINR(getPrice(p) * item.qty)}</strong></div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="enq-dec w-7 h-7 rounded-lg border text-xs font-bold" style="border-color: var(--border-strong); color: var(--text);" data-key="${escapeHtml(item.key)}">−</button>
+                <button type="button" class="enq-inc w-7 h-7 rounded-lg border text-xs font-bold" style="border-color: var(--emerald); color: var(--emerald);" data-key="${escapeHtml(item.key)}">+</button>
+                <button type="button" class="enq-rem w-7 h-7 rounded-lg text-xs" style="color: var(--danger);" data-key="${escapeHtml(item.key)}" aria-label="Remove">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        $("enqTotalVal").textContent = formatINR(getCartTotal());
+
+        listEl.querySelectorAll(".enq-dec").forEach((b) => {
+          b.addEventListener("click", () => {
+            const it = state.cart.find((x) => x.key === b.dataset.key);
+            if (!it) return;
+            it.qty -= 1;
+            if (it.qty <= 0) state.cart = state.cart.filter((x) => x.key !== b.dataset.key);
+            updateCartUI();
+            renderCatalog();
+          });
+        });
+        listEl.querySelectorAll(".enq-inc").forEach((b) => {
+          b.addEventListener("click", () => {
+            const it = state.cart.find((x) => x.key === b.dataset.key);
+            if (it) it.qty += 1;
+            updateCartUI();
+            renderCatalog();
+          });
+        });
+        listEl.querySelectorAll(".enq-rem").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.cart = state.cart.filter((x) => x.key !== b.dataset.key);
+            updateCartUI();
+            renderCatalog();
+          });
+        });
+      }
+
+      /* -----------------------------
+         PRODUCT DETAIL MODAL
+      ------------------------------ */
+      function openProductModal(id) {
+        const p = PARTS.find((x) => x.id === id);
+        if (!p) return;
+        const t = tr();
+        const loc = p[state.lang];
+        state.activePart = p;
+        state.pmQty = 1;
+        state.pmVariant = p.variants ? p.variants[0] : null;
+
+        $("pmCode").textContent = p.id;
+        $("pmName").textContent = loc.name;
+        $("pmMachines").textContent = loc.machines;
+        $("pmDesc").textContent = loc.desc;
+        $("pmSvgBox").innerHTML = getPartSvg(p.id, 130);
+        $("pmRateLabel").textContent = state.mode === "wholesale" ? t.rateWholesale : t.rateRetail;
+        $("pmPrice").textContent = formatINR(getPrice(p));
+        $("pmStockBadge").textContent = t.inStock;
+        $("pmQtyVal").textContent = state.pmQty;
+        $("pmAddBtn").textContent = t.addToEnquiry;
+
+        const vSec = $("pmVariantSection");
+        if (p.variants && p.variants.length) {
+          vSec.classList.remove("hidden");
+          $("pmVariantLabel").textContent = t.selectVariant;
+          renderPmVariants();
+        } else {
+          vSec.classList.add("hidden");
+        }
+
+        $("productModal").classList.add("open");
+      }
+
+      function renderPmVariants() {
+        const p = state.activePart;
+        if (!p || !p.variants) return;
+        $("pmVariantList").innerHTML = p.variants.map((v) => {
+          const active = state.pmVariant === v;
+          return `<button type="button" data-var="${escapeHtml(v)}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition"
+            style="${active
+              ? "background: var(--gold); color: #0B0E14; border-color: var(--gold);"
+              : "background: var(--surface-elevated); color: var(--text); border-color: var(--border-strong);"}">${escapeHtml(v)}</button>`;
+        }).join("");
+
+        $("pmVariantList").querySelectorAll("button").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.pmVariant = b.dataset.var;
+            renderPmVariants();
+          });
+        });
+      }
+
+      /* -----------------------------
+         BUILD & COPY ENQUIRY MESSAGE
+      ------------------------------ */
+      function buildMessage() {
+        const t = tr();
+        const buyer = $("buyerNameInput").value.trim();
+        const lines = [t.msgHeader];
+        lines.push(`${t.msgMode}: ${state.mode === "wholesale" ? t.wholesale : t.retail}`);
+        if (buyer) lines.push(`${t.msgBuyer}: ${buyer}`);
+        if (state.activeUser && state.activeUser.phone) lines.push(`Contact: ${state.activeUser.phone}`);
+        if (state.activeUser && state.activeUser.email) lines.push(`Email: ${state.activeUser.email}`);
+        lines.push("");
+        lines.push(`${t.msgItems}:`);
+        state.cart.forEach((item, idx) => {
+          const p = PARTS.find((x) => x.id === item.id);
+          if (!p) return;
+          const v = item.variant ? ` (${item.variant})` : "";
+          lines.push(`${idx + 1}. ${p.id} - ${p[state.lang].name}${v} × ${item.qty} = ${formatINR(getPrice(p) * item.qty)}`);
+        });
+        lines.push("");
+        lines.push(`${t.msgTotal}: ${formatINR(getCartTotal())}`);
+        lines.push(t.msgFooter);
+        return lines.join("\n");
+      }
+
+      function copyTextFallback(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      /* -----------------------------
+         AUTH FORM VALIDATION & SUBMIT
+      ------------------------------ */
+      function clearFieldError(inputId, errId) {
+        $(inputId).classList.remove("has-error");
+        $(errId).classList.add("hidden");
+        $(errId).textContent = "";
+      }
+
+      function setFieldError(inputId, errId, msg) {
+        if (inputId) $(inputId).classList.add("has-error");
+        $(errId).textContent = msg;
+        $(errId).classList.remove("hidden");
+      }
+
+      function handleAuthSubmit(e) {
+        e.preventDefault();
+        const t = tr();
+
+        const name = $("authNameInput").value.trim();
+        const email = $("authEmailInput").value.trim();
+        const phone = $("authPhoneInput").value.trim();
+        const company = $("authCompanyInput").value.trim();
+        const consent = $("authConsentInput").checked;
+
+        let valid = true;
+        clearFieldError("authNameInput", "authNameErr");
+        clearFieldError("authEmailInput", "authEmailErr");
+        clearFieldError("authPhoneInput", "authPhoneErr");
+        $("authConsentErr").classList.add("hidden");
+
+        if (name.length < 2) {
+          setFieldError("authNameInput", "authNameErr", t.errName);
+          valid = false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          setFieldError("authEmailInput", "authEmailErr", t.errEmail);
+          valid = false;
+        }
+        const digits = phone.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 15) {
+          setFieldError("authPhoneInput", "authPhoneErr", t.errPhone);
+          valid = false;
+        }
+        if (!consent) {
+          setFieldError(null, "authConsentErr", t.errConsent);
+          valid = false;
+        }
+        if (!valid) return;
+
+        const lead = {
+          id: "LD-" + Date.now(),
+          name,
+          email,
+          phone,
+          company,
+          consent: true,
+          createdAt: new Date().toISOString(),
+          isSample: false
+        };
+
+        state.leads.unshift(lead);
+        state.activeUser = lead;
+        saveLeads();
+        saveActiveUser();
+
+        $("buyerNameInput").value = company ? `${name} (${company})` : name;
+        syncViewVisibility();
+        updateCartUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(t.welcomeToast);
+      }
+
+      /* -----------------------------
+         INIT EVENTS
+      ------------------------------ */
+      function init() {
+        // Language switch
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.lang = btn.dataset.lang;
+            renderLabels();
+            renderCategories();
+            renderCatalog();
+            updateCartUI();
+            if ($("leadsModal").classList.contains("open")) renderLeadsModal();
+          });
+        });
+
+        // Theme toggle
+        $("themeToggle").addEventListener("click", () => {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", state.theme);
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute("content", state.theme === "dark" ? "#0B0E14" : "#F4F6F9");
+          renderLabels();
+        });
+
+        // Auth form submit & live clear errors
+        $("authForm").addEventListener("submit", handleAuthSubmit);
+        [
+          ["authNameInput", "authNameErr"],
+          ["authEmailInput", "authEmailErr"],
+          ["authPhoneInput", "authPhoneErr"]
+        ].forEach(([inp, err]) => {
+          $(inp).addEventListener("input", () => clearFieldError(inp, err));
+        });
+        $("authConsentInput").addEventListener("change", () => {
+          $("authConsentErr").classList.add("hidden");
+        });
+
+        // Sign Out
+        $("signOutBtn").addEventListener("click", () => {
+          state.activeUser = null;
+          saveActiveUser();
+          $("authForm").reset();
+          $("buyerNameInput").value = "";
+          syncViewVisibility();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(tr().signedOutToast);
+        });
+
+        // Leads Modal open
+        ["openLeadsBtn", "authOpenLeadsBtn"].forEach((id) => {
+          $(id).addEventListener("click", () => {
+            state.confirmClearArmed = false;
+            state.confirmDelArmed = false;
+            renderLabels();
+            renderLeadsModal();
+            $("leadsModal").classList.add("open");
+          });
+        });
+
+        // Export CSV
+        $("exportLeadsBtn").addEventListener("click", exportLeadsCsv);
+
+        // Two-tap Clear All Leads
+        $("clearLeadsBtn").addEventListener("click", () => {
+          if (!state.confirmClearArmed) {
+            state.confirmClearArmed = true;
+            $("clearLeadsBtn").textContent = tr().confirmTap;
+            clearTimeout(state.confirmClearTimer);
+            state.confirmClearTimer = setTimeout(() => {
+              state.confirmClearArmed = false;
+              $("clearLeadsBtn").textContent = tr().clearAll;
+            }, 3000);
+            return;
+          }
+          clearTimeout(state.confirmClearTimer);
+          state.confirmClearArmed = false;
+          state.leads = [];
+          saveLeads();
+          state.activeUser = null;
+          saveActiveUser();
+          $("authForm").reset();
+          $("buyerNameInput").value = "";
+          syncViewVisibility();
+          renderLeadsModal();
+          $("clearLeadsBtn").textContent = tr().clearAll;
+          showToast(tr().clearedToast);
+        });
+
+        // Two-tap Delete My Demo Account
+        $("cuDeleteBtn").addEventListener("click", () => {
+          if (!state.activeUser) return;
+          if (!state.confirmDelArmed) {
+            state.confirmDelArmed = true;
+            $("cuDeleteBtn").textContent = tr().confirmTap;
+            clearTimeout(state.confirmDelTimer);
+            state.confirmDelTimer = setTimeout(() => {
+              state.confirmDelArmed = false;
+              $("cuDeleteBtn").textContent = tr().deleteAccount;
+            }, 3000);
+            return;
+          }
+          clearTimeout(state.confirmDelTimer);
+          state.confirmDelArmed = false;
+          const delId = state.activeUser.id;
+          state.leads = state.leads.filter((l) => l.id !== delId);
+          state.activeUser = null;
+          saveLeads();
+          saveActiveUser();
+          $("authForm").reset();
+          $("buyerNameInput").value = "";
+          $("leadsModal").classList.remove("open");
+          syncViewVisibility();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast(tr().accountDeletedToast);
+        });
+
+        // Search
+        $("searchInput").addEventListener("input", (e) => {
+          state.query = e.target.value;
+          const clr = $("clearSearchBtn");
+          clr.classList.toggle("hidden", !state.query);
+          clr.classList.toggle("flex", Boolean(state.query));
+          renderCatalog();
+        });
+        $("clearSearchBtn").addEventListener("click", () => {
+          state.query = "";
+          $("searchInput").value = "";
+          $("clearSearchBtn").classList.add("hidden");
+          $("clearSearchBtn").classList.remove("flex");
+          renderCatalog();
+        });
+        $("resetFiltersBtn").addEventListener("click", () => {
+          state.query = "";
+          state.category = "all";
+          $("searchInput").value = "";
+          $("clearSearchBtn").classList.add("hidden");
+          $("clearSearchBtn").classList.remove("flex");
+          renderCategories();
+          renderCatalog();
+        });
+
+        // Pricing mode toggle
+        $("modeRetail").addEventListener("click", () => {
+          state.mode = "retail";
+          renderLabels();
+          renderCatalog();
+          updateCartUI();
+        });
+        $("modeWholesale").addEventListener("click", () => {
+          state.mode = "wholesale";
+          renderLabels();
+          renderCatalog();
+          updateCartUI();
+        });
+
+        // Product modal actions
+        $("pmQtyMinus").addEventListener("click", () => {
+          state.pmQty = Math.max(1, state.pmQty - 1);
+          $("pmQtyVal").textContent = state.pmQty;
+        });
+        $("pmQtyPlus").addEventListener("click", () => {
+          state.pmQty += 1;
+          $("pmQtyVal").textContent = state.pmQty;
+        });
+        $("pmAddBtn").addEventListener("click", () => {
+          if (!state.activePart) return;
+          addToCart(state.activePart.id, state.pmVariant, state.pmQty);
+          $("productModal").classList.remove("open");
+        });
+
+        // Open / Close modals
+        $("openEnquiryBtn").addEventListener("click", () => {
+          renderEnquiryList();
+          $("enquiryModal").classList.add("open");
+        });
+        $("openInstallBtn").addEventListener("click", () => $("installModal").classList.add("open"));
+
+        [
+          ["closeProductModal", "productModal"],
+          ["closeEnquiryModal", "enquiryModal"],
+          ["closeInstallModal", "installModal"],
+          ["instDoneBtn", "installModal"],
+          ["closeLeadsModal", "leadsModal"]
+        ].forEach(([btnId, modalId]) => {
+          $(btnId).addEventListener("click", () => $(modalId).classList.remove("open"));
+        });
+
+        ["productModal", "enquiryModal", "installModal", "leadsModal"].forEach((modalId) => {
+          $(modalId).addEventListener("click", (e) => {
+            if (e.target.id === modalId) $(modalId).classList.remove("open");
+          });
+        });
+
+        // Generate & Copy enquiry message
+        $("generateMsgBtn").addEventListener("click", () => {
+          $("msgPreviewBox").textContent = buildMessage();
+          $("msgPreviewWrap").classList.remove("hidden");
+        });
+        $("copyMsgBtn").addEventListener("click", () => {
+          const text = $("msgPreviewBox").textContent;
+          const finish = () => {
+            const btn = $("copyMsgBtn");
+            btn.textContent = tr().copied;
+            showToast(tr().copied);
+            setTimeout(() => { btn.textContent = tr().copyMsg; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(finish).catch(() => {
+              if (copyTextFallback(text)) finish();
+            });
+          } else if (copyTextFallback(text)) {
+            finish();
+          }
+        });
+      }
+
+      renderLabels();
+      renderCategories();
+      renderCatalog();
+      updateCartUI();
+      init();
+    })();
+  </script>
+</body>
+</html>
